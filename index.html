@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottle Market</title>
+<meta name="description" content="See what PET bottles pay in Lagos. Find buyers, sell your load, rate each trade.">
+<meta name="theme-color" content="#1B5E20">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1E8;--ink:#1C1C1A;--green:#1B5E20;--green-d:#124516;--paper:#FBFAF5;--sand:#E9E4D3;--muted:#4A4840;--faint:#6F6C62;--line:#8A877D;--star:#B7791F;--red:#9B2C2C}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#DDD7C4;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.35}
+h1,h2,.num{font-family:'Space Grotesk',Inter,sans-serif}
+h1{margin:0;font-size:30px;line-height:34px;font-weight:700}
+h2{margin:0;font-size:18px;line-height:24px;font-weight:700}
+a{color:var(--green)}a:hover{color:var(--green-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#app{max-width:440px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;box-shadow:0 0 0 1.5px #c9c2a9}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;gap:8px}
+.top .l{display:flex;align-items:center;gap:2px}
+.logo{display:flex;align-items:center;height:36px}.logo img{height:24px;width:auto;display:block}
+.back{width:36px;height:44px;border:0;background:none;font-size:22px;font-weight:600;color:var(--green)}
+.pill{font-size:11px;letter-spacing:.08em;font-weight:600;color:var(--green);border:1.5px solid var(--green);padding:3px 8px;border-radius:4px;white-space:nowrap}
+main{padding:12px 16px 96px;display:flex;flex-direction:column;gap:14px}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:60px;background:var(--bg);border-top:1.5px solid var(--ink);display:flex;z-index:20}
+nav.tabs a{flex:1 1 0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;text-decoration:none;color:var(--green)}
+nav.tabs a.on{font-weight:700;color:var(--ink);background:var(--sand)}
+.sub{font-size:14px;line-height:20px;color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}.faint{font-size:12px;color:var(--faint)}
+.card{border:1.5px solid var(--ink);border-radius:6px;background:var(--paper)}
+.pad{padding:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.col{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:13px;font-weight:600}
+.field{width:100%;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;padding:0 12px;font-size:15px}
+textarea.field{height:72px;padding:10px 12px;resize:vertical}
+.field.bad{border-color:var(--red)}
+.two{display:flex;gap:8px}.two>*{flex:1 1 0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;padding:0 14px;border:1.5px solid var(--ink);border-radius:18px;background:transparent;font-size:13px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1 1 0;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{display:flex;align-items:center;justify-content:center;height:48px;border:0;border-radius:6px;background:var(--green);color:#fff;font-size:15px;font-weight:600;text-decoration:none;width:100%}
+.btn:hover{background:var(--green-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:var(--sand);color:var(--ink)}
+.btn.dash{background:transparent;color:var(--green);border:1.5px dashed var(--green);height:44px;font-size:14px;font-weight:700}
+.btn.sm{height:36px;font-size:13px;width:auto;padding:0 12px}
+.btn[disabled]{background:var(--sand);color:var(--faint);cursor:not-allowed}
+.step{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:6px;background:#fff;height:44px;overflow:hidden}
+.step button{width:40px;height:100%;border:0;background:transparent;font-size:22px;font-weight:700;flex:none}
+.step input{flex:1 1 0;min-width:0;height:100%;border:0;text-align:center;font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;background:transparent;padding:0}
+.total{border:2px solid var(--green);border-radius:6px;background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.total .num{font-size:22px;font-weight:700}
+.note{border:1.5px dashed var(--green);border-radius:6px;padding:8px 10px;font-size:12px;line-height:16px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.note .x{border:0;background:none;font-size:14px;padding:0 4px;flex:none}
+.list{display:flex;flex-direction:column;gap:10px}
+.l-card{border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);padding:10px;display:flex;flex-direction:column;gap:8px}
+.l-top{display:flex;gap:12px}
+.photo{width:84px;height:94px;flex:none;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--faint);overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.l-body{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.06em}.tag.buy{color:var(--green)}
+.l-title{font-size:14px;font-weight:600;line-height:18px}
+.l-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.l-price b{font-family:'Space Grotesk',sans-serif;font-size:18px}
+.badge{font-weight:600;color:var(--green);text-align:right}
+.rate{font-size:12px;text-decoration:none;color:var(--muted);display:flex;gap:6px;align-items:baseline}.rate b{color:var(--star)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .mini{height:36px;padding:0 12px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.acts .mini.go{background:var(--green);border-color:var(--green);color:#fff}
+.acts .mini[aria-pressed=true]{background:var(--sand)}
+.empty{border:1.5px dashed var(--line);border-radius:6px;padding:24px;text-align:center;color:var(--muted)}
+.pillnew{width:100%;height:40px;border:1.5px solid var(--green);border-radius:20px;background:#fff;color:var(--green);font-weight:700}
+.stats{display:flex;gap:8px}.stats>div{flex:1 1 0;text-align:center;padding:8px}.stats .num{font-size:16px;font-weight:700}
+.bar{height:8px;background:var(--sand);border-radius:4px;flex:1 1 0}.bar i{display:block;height:8px;background:var(--star);border-radius:4px}
+.stars{color:var(--star);letter-spacing:2px}
+.starbtn{width:44px;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);font-size:24px;line-height:24px;color:var(--faint)}
+.starbtn.on{color:var(--star)}
+.link{border:0;background:none;color:var(--green);text-decoration:underline;font-size:13px;padding:8px}
+.foot{text-align:center}
+.err{color:var(--red);font-size:13px;font-weight:600;min-height:18px}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:50;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.price-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-top:1px dashed var(--line)}
+.price-row:first-of-type{border-top:0}
+.price-row .num{font-size:18px;font-weight:700}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<noscript>Bottle Market needs JavaScript to run.</noscript>
+<div id="app">
+  <header class="top">
+    <div class="l"><button class="back" id="back" aria-label="Go back" hidden>←</button><a class="logo" href="#/board" aria-label="Bottle Market, go to the board"><img src="/logo.png" alt="Bottle Market" width="167" height="24"></a></div>
+    <div class="pill">SAMPLE DATA</div>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs" aria-label="Main">
+    <a href="#/board" data-nav="board">Board</a>
+    <a href="#/post" data-nav="post">+ Post</a>
+    <a href="#/calc" data-nav="calc">Calculator</a>
+    <a href="#/areas" data-nav="areas">Areas</a>
+  </nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var fmt=function(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',')};
+var store={
+  get:function(k,d){try{var v=localStorage.getItem('bm_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem('bm_'+k,JSON.stringify(v));return true}catch(e){toast('Could not save on this device. Storage may be full or blocked.');return false}},
+  del:function(k){try{localStorage.removeItem('bm_'+k)}catch(e){}}
+};
+var tt;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.className='on';clearTimeout(tt);tt=setTimeout(function(){t.className=''},2600)}
+
+/* ---------- data (all sample) ---------- */
+var AREAS=['Ikorodu','Maryland','Ifako-Ijaiye','Ojo, Alaba','Igando','Lekki, Okun Ajah','Mowe, Ogun'];
+var COLOUR={clear:'Clear',coloured:'Coloured',mixed:'Mixed'};
+var DEFAULT_RATE={sell:{clear:240,coloured:200,mixed:220},buy:{clear:520,coloured:230,mixed:200}};
+var RANGE={clear:'₦230–255',coloured:'₦190–215',mixed:'₦210–235'};
+var REVIEW_TAGS=['Weight was fair','Paid on delivery','Clean and sorted','Showed up late','Price changed'];
+var NOW=Date.now();
+var PARTIES={
+  p1:{kind:'seller',name:'Ikorodu bale hub',role:'Verified aggregator',area:'Ikorodu',since:'March 2026',trades:142,matched:94,repeat:38,dist:[0,0,1,4,26],reviews:[
+    {stars:5,when:'Dec 18',who:'Recycler, Mowe',text:'Weight matched my scale ticket. Paid before the truck left.',tags:['Weight was fair','Paid on delivery']},
+    {stars:5,when:'Dec 14',who:'Buying centre, Maryland',text:'Bales are tight and dry. Will buy again.',tags:['Clean and sorted']},
+    {stars:3,when:'Dec 9',who:'Agent, Ojo',text:'Pickup came two hours late. Quality was fine.',tags:['Showed up late']}]},
+  p2:{kind:'seller',name:'Maryland collector',role:'Collector',area:'Maryland',since:'June 2026',trades:20,matched:88,repeat:30,dist:[0,0,3,4,5],reviews:[]},
+  p3:{kind:'seller',name:'Okun Ajah event venue',role:'Venue',area:'Lekki, Okun Ajah',since:'October 2026',trades:11,matched:91,repeat:20,dist:[0,0,0,4,5],reviews:[]},
+  p4:{kind:'seller',name:'New seller, Ifako-Ijaiye',role:'New seller',area:'Ifako-Ijaiye',since:'December 2026',trades:0,matched:null,repeat:null,dist:[0,0,0,0,0],reviews:[]},
+  p5:{kind:'seller',name:'Igando bar and lounge',role:'Verified seller',area:'Igando',since:'May 2026',trades:23,matched:97,repeat:45,dist:[0,0,0,2,15],reviews:[]},
+  b1:{kind:'buyer',name:'Mowe recycling yard',role:'Recycler',area:'Mowe, Ogun',since:'January 2026',trades:190,minLoad:'500 kg',pay:'Same day',hours:'Monday to Saturday, 8am to 5pm',dist:[0,1,2,8,47],
+    prices:[['Clear PET, baled','Caps off, labels off · up to 2,000 kg',520],['Clear PET, loose','Sorted, rinsed',440],['Coloured PET, baled','Sorted by colour',300],['Mixed, loose','Price falls if dirty or wet',200]],
+    reviews:[{stars:5,when:'Dec 17',who:'Aggregator, Ikorodu',text:'Paid on the weigh ticket the same day.',tags:['Paid on delivery','Weight was fair']},{stars:3,when:'Dec 6',who:'Collector, Igando',text:'Waited an hour at the gate to unload.',tags:[]}]},
+  b2:{kind:'buyer',name:'Ojo buying centre',role:'Buying centre',area:'Ojo, Alaba',since:'August 2026',trades:21,minLoad:'500 kg',pay:'On the weigh ticket',hours:'Monday to Saturday, 8am to 6pm',dist:[0,1,4,5,4],
+    prices:[['Coloured PET, sorted','500 kg or more',230],['Clear PET, sorted','',300]],reviews:[]},
+  b3:{kind:'buyer',name:'Ikorodu buying agent',role:'Agent',area:'Ikorodu',since:'April 2026',trades:31,minLoad:'Any amount',pay:'Paid on weighing',hours:'Every day, 9am to 5pm',dist:[0,1,3,10,8],
+    prices:[['Mixed, loose','Any colour',200],['Clear, loose','',230]],reviews:[]},
+  b4:{kind:'buyer',name:'Maryland aggregator',role:'Aggregator',area:'Maryland',since:'February 2026',trades:55,minLoad:'1,000 kg a week',pay:'Weekly',hours:'Monday to Saturday, 8am to 4pm',dist:[0,0,5,10,25],
+    prices:[['Clear PET, sorted','1,000 kg a week',480],['Clear PET, baled','',500]],reviews:[]}
+};
+function S(id,side,party,colour,baled,title,qty,rate,area,mins,badge,x){x=x||{};return {id:id,side:side,party:party,colour:colour,baled:baled,title:title,qty:qty,rate:rate,area:area,place:x.place||area,at:NOW-mins*60000,badge:badge,upTo:!!x.upTo,perWeek:!!x.perWeek,conds:x.conds||'',note:'',phone:''}}
+var SAMPLE=[
+  S('s1','sell','p1','clear',true,'Clear PET, baled · 1,200 kg',1200,420,'Ikorodu',120,'Verified aggregator'),
+  S('s2','sell','p2','coloured',false,'Coloured PET, sorted · 400 kg',400,210,'Maryland',300,'Collector'),
+  S('s3','sell','p3','clear',false,'Clear PET after an event · 600 kg',600,240,'Lekki, Okun Ajah',360,'Venue'),
+  S('s4','sell','p4','clear',false,'Clear PET, caps off · 90 kg',90,255,'Ifako-Ijaiye',1440,'New seller'),
+  S('s5','sell','p5','mixed',false,'Bar and lounge bottles, mixed · 250 kg',250,230,'Igando',1500,'Verified seller'),
+  S('b1','buy','b1','clear',true,'Wanted: clear PET, baled · up to 2,000 kg',2000,520,'Mowe, Ogun',180,'Recycler',{upTo:true,place:'Mowe, Ogun · delivered'}),
+  S('b2','buy','b2','coloured',false,'Wanted: coloured PET · 500 kg or more',500,230,'Ojo, Alaba',360,'Buying centre'),
+  S('b3','buy','b3','mixed',false,'Wanted: any colour, loose · any amount',null,200,'Ikorodu',1440,'Agent'),
+  S('b4','buy','b4','clear',false,'Wanted: clear PET, sorted · 1,000 kg a week',1000,480,'Maryland',2880,'Aggregator',{perWeek:true})
+];
+var POOL=[
+  {side:'sell',party:'p2',colour:'clear',baled:false,title:'Clear PET, caps off · 300 kg',qty:300,rate:245,area:'Maryland',badge:'Collector'},
+  {side:'buy',party:'b3',colour:'clear',baled:false,title:'Wanted: clear PET, loose · 200 kg or more',qty:200,rate:235,area:'Ikorodu',badge:'Agent'},
+  {side:'sell',party:'p5',colour:'coloured',baled:false,title:'Coloured PET, sorted · 180 kg',qty:180,rate:205,area:'Igando',badge:'Verified seller'},
+  {side:'buy',party:'b4',colour:'clear',baled:true,title:'Wanted: clear PET, baled · 800 kg',qty:800,rate:500,area:'Maryland',badge:'Aggregator'}
+];
+
+/* ---------- helpers ---------- */
+function tagsOf(l){var t=l.colour==='mixed'?['clear','coloured']:[l.colour];if(l.baled)t.push('baled');return t}
+function ago(at){var m=Math.floor((Date.now()-at)/60000);if(m<1)return 'Just now';if(m<60)return m+' min ago';var h=Math.floor(m/60);if(h<24)return h+'h ago';return Math.floor(h/24)+'d ago'}
+function stars(n){n=Math.max(0,Math.min(5,Math.round(n)));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
+var live=[];
+function mine(){return store.get('mine',[])}
+function allListings(){return live.concat(mine(),SAMPLE)}
+function userReviews(pid){return (store.get('reviews',{})[pid]||[])}
+function rating(pid){
+  var p=PARTIES[pid];if(!p)return {n:0,avg:0,dist:[0,0,0,0,0]};
+  var d=p.dist.slice();userReviews(pid).forEach(function(r){d[r.stars-1]++});
+  var n=d.reduce(function(a,c){return a+c},0);
+  var sum=d.reduce(function(a,c,i){return a+c*(i+1)},0);
+  return {n:n,avg:n?sum/n:0,dist:d}
+}
+function totalText(l){
+  if(l.qty==null)return 'paid on weighing';
+  var t=fmt(l.qty*l.rate);
+  if(l.side==='buy')return l.perWeek?'≈ ₦'+t+' a week':'up to ₦'+t;
+  return '≈ ₦'+t
+}
+function waLink(text,phone){return 'https://wa.me/'+(phone||'')+'?text='+encodeURIComponent(text)}
+function appUrl(){return location.origin+location.pathname}
+function normPhone(v){
+  var d=String(v||'').replace(/[^\d]/g,'');if(!d)return {ok:true,v:''};
+  if(d.length===11&&d.charAt(0)==='0')return {ok:true,v:'234'+d.slice(1)};
+  if(d.length===13&&d.indexOf('234')===0)return {ok:true,v:d};
+  return {ok:false,v:''}
+}
+function num(v,min){var n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?Math.max(min,n):min}
+
+/* ---------- state ---------- */
+var bs={tab:'sell',filter:'all',area:'all',sort:'new',q:''};
+var cs={count:500,size:'50',colour:'clear'};
+var W={'50':20,'75':30,'150':45};
+var SIZE_NAME={'50':'50 cl','75':'75 cl','150':'1.5 L'};
+var STREET={clear:250,coloured:200};
+var ps=null;
+function freshPost(p){
+  p=p||{};
+  var mode=p.mode==='buy'?'buy':'sell',colour=COLOUR[p.colour]?p.colour:'clear';
+  return {mode:mode,role:null,colour:colour,qty:p.qty?num(p.qty,1):600,rate:null,area:AREAS.indexOf(p.area)>-1?p.area:'Lekki, Okun Ajah',when:'Tomorrow',cond:{caps:true,rinsed:true},note:'',phone:'',photo:null}
+}
+var rw={};
+
+/* ---------- views ---------- */
+function viewCalc(){
+  return '<div><h1>Bottles to naira</h1><div class="sub">Count your PET bottles. See what a buyer may pay today.</div></div>'+
+  '<div class="col"><label class="lbl" for="count">How many bottles?</label>'+
+  '<div class="step"><button data-act="cdown" aria-label="100 fewer bottles">−</button><input id="count" type="text" inputmode="numeric" value="'+fmt(cs.count)+'" aria-label="Number of bottles"><button data-act="cup" aria-label="100 more bottles">+</button></div>'+
+  '<div class="chips" id="quick"></div></div>'+
+  '<div class="col"><div class="lbl">Bottle size</div><div class="seg" id="sizes"></div></div>'+
+  '<div class="col"><div class="lbl">Colour</div><div class="seg" id="colours"></div></div>'+
+  '<div class="card pad col" style="gap:10px"><div class="row"><span class="small">Total weight</span><b class="num" style="font-size:20px" id="r-kg"></b></div>'+
+  '<div class="row"><div class="col" style="gap:0"><b style="font-size:13px">Street price</b><span class="faint" id="r-street-note"></span></div><b class="num" style="font-size:18px;color:var(--green)" id="r-street"></b></div>'+
+  '<div class="row"><div class="col" style="gap:0"><b style="font-size:13px">Bulk to recycler</b><span class="faint">₦520–620 per kg, sorted, before transport</span></div><b class="num" style="font-size:18px;color:var(--green);text-align:right" id="r-bulk"></b></div>'+
+  '<div class="small" id="r-one"></div></div>'+
+  '<div class="col" style="gap:8px"><a class="btn" id="c-post" href="#/post">Post these for sale</a><a class="btn ghost" href="#/board?tab=buy">See buyers near me</a><a class="btn dash" id="c-share" target="_blank" rel="noopener" href="#">Share this estimate on WhatsApp</a></div>'+
+  '<div class="faint">Street: ₦200–250/kg, agent in Ifako-Ijaiye, Dec 2026. Recycler gate: ₦520–620/kg, Jul 2025. Bottle weights are assumed, so weigh a sample of yours. Prices are samples, not offers.</div>'
+}
+function calcBuild(){
+  $('#quick').innerHTML=[100,500,1000].map(function(n){return '<button class="chip" data-act="cset" data-v="'+n+'">'+fmt(n)+'</button>'}).join('');
+  $('#sizes').innerHTML=Object.keys(W).map(function(k){return '<button data-act="csize" data-v="'+k+'">'+SIZE_NAME[k]+' · ~'+W[k]+' g</button>'}).join('');
+  $('#colours').innerHTML=['clear','coloured'].map(function(k){return '<button data-act="ccolour" data-v="'+k+'">'+COLOUR[k]+' · ₦'+STREET[k]+'/kg</button>'}).join('')
+}
+function calcRefresh(){
+  if(!$('#quick'))return;
+  var mark=function(sel,test){$$(sel).forEach(function(b){b.setAttribute('aria-pressed',String(test(b.getAttribute('data-v'))))})};
+  mark('#quick button',function(v){return cs.count===+v});mark('#sizes button',function(v){return cs.size===v});mark('#colours button',function(v){return cs.colour===v});
+  var kg=cs.count*W[cs.size]/1000,street=kg*STREET[cs.colour];
+  $('#r-kg').textContent=(kg<10?kg.toFixed(1):fmt(kg))+' kg';
+  $('#r-street').textContent='₦'+fmt(street);
+  $('#r-street-note').textContent='₦'+STREET[cs.colour]+'/kg, '+COLOUR[cs.colour].toLowerCase()+', loose';
+  $('#r-bulk').textContent='₦'+fmt(kg*520)+' – ₦'+fmt(kg*620);
+  $('#r-one').textContent='One bottle pays about ₦'+(cs.count?(street/cs.count).toFixed(1):'0')+' at the street price.';
+  $('#c-post').setAttribute('href','#/post?qty='+Math.max(1,Math.ceil(kg))+'&colour='+cs.colour);
+  $('#c-share').setAttribute('href',waLink(fmt(cs.count)+' '+SIZE_NAME[cs.size]+' '+COLOUR[cs.colour].toLowerCase()+' PET bottles weigh about '+(kg<10?kg.toFixed(1):fmt(kg))+' kg. That is about ₦'+fmt(street)+' at the street price, or ₦'+fmt(kg*520)+' to ₦'+fmt(kg*620)+' in bulk to a recycler. Checked on Bottle Market: '+appUrl()))
+}
+
+function viewBoard(){
+  var banner=store.get('banner',false)?'':'<div class="note"><span>Prototype. Listings are samples. What you post stays on this device.</span><button class="x" data-act="banner" aria-label="Dismiss notice">✕</button></div>';
+  var areaOpts='<option value="all">All areas</option>'+AREAS.map(function(a){return '<option value="'+esc(a)+'"'+(bs.area===a?' selected':'')+'>'+esc(a)+'</option>'}).join('');
+  var sortOpts=[['new','Newest first'],['high','Price: high to low'],['low','Price: low to high'],['qty','Biggest load']].map(function(o){return '<option value="'+o[0]+'"'+(bs.sort===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('');
+  return '<h1>Board</h1>'+banner+
+  '<div class="seg" id="tabs"></div>'+
+  '<input id="q" class="field" type="search" placeholder="Search place, grade or seller" value="'+esc(bs.q)+'" aria-label="Search listings">'+
+  '<div class="two"><select id="areaSel" class="field" aria-label="Area">'+areaOpts+'</select><select id="sortSel" class="field" aria-label="Sort by">'+sortOpts+'</select></div>'+
+  '<div class="chips" id="chips"></div><div id="pill"></div><div class="list" id="list"></div>'+
+  '<div class="foot"><button class="link" data-act="reset">Reset demo data</button></div>'
+}
+function matches(l,side){
+  if(side&&l.side!==side)return false;
+  if(bs.area!=='all'&&l.area!==bs.area)return false;
+  if(bs.filter==='saved'&&store.get('saved',[]).indexOf(l.id)<0)return false;
+  if(bs.filter==='top'){var r=rating(l.party);if(!(r.n&&r.avg>=4))return false}
+  if(bs.filter==='clear'||bs.filter==='coloured'||bs.filter==='baled'){if(tagsOf(l).indexOf(bs.filter)<0)return false}
+  if(bs.q){var p=PARTIES[l.party],hay=(l.title+' '+l.place+' '+l.badge+' '+(p?p.name:'')+' '+l.note).toLowerCase();if(hay.indexOf(bs.q.toLowerCase())<0)return false}
+  return true
+}
+function boardRefresh(){
+  if(!$('#list'))return;
+  var all=allListings();
+  var n={sell:all.filter(function(l){return matches(l,'sell')}).length,buy:all.filter(function(l){return matches(l,'buy')}).length};
+  $('#tabs').innerHTML=['sell','buy'].map(function(s){return '<button data-act="tab" data-v="'+s+'" aria-pressed="'+(bs.tab===s)+'">'+(s==='sell'?'Selling ':'Buying ')+n[s]+'</button>'}).join('');
+  $('#chips').innerHTML=[['all','All'],['clear','Clear'],['coloured','Coloured'],['baled','Baled'],['top','★ 4 and up'],['saved','Saved']].map(function(c){return '<button class="chip" data-act="chip" data-v="'+c[0]+'" aria-pressed="'+(bs.filter===c[0])+'">'+c[1]+'</button>'}).join('');
+  var items=all.filter(function(l){return matches(l,bs.tab)});
+  items.sort(function(a,b){
+    if(bs.sort==='high')return b.rate-a.rate;
+    if(bs.sort==='low')return a.rate-b.rate;
+    if(bs.sort==='qty')return (b.qty||0)-(a.qty||0);
+    return b.at-a.at
+  });
+  $('#list').innerHTML=items.length?items.map(card).join(''):'<div class="empty">No listings match. <button class="link" data-act="clear">Clear filters</button></div>';
+  var pill=$('#pill');pill.innerHTML=pending.length?'<button class="pillnew" data-act="showpending">'+pending.length+' new listing'+(pending.length>1?'s':'')+'. Tap to show.</button>':''
+}
+function card(l){
+  var p=PARTIES[l.party],saved=store.get('saved',[]).indexOf(l.id)>-1,r=rating(l.party);
+  var rateHtml=l.mine?'<span class="rate"><b>Your listing</b></span>':(r.n?'<a class="rate" href="#/party/'+l.party+'"><b>★ '+r.avg.toFixed(1)+'</b><span>('+r.n+' review'+(r.n>1?'s':'')+')</span></a>':'<a class="rate" href="#/party/'+l.party+'"><b>☆ New</b><span>No reviews yet</span></a>');
+  var who=p?p.name:'You';
+  var msg='Hello, I saw your listing on Bottle Market: '+l.title+' at ₦'+l.rate+'/kg in '+l.place+'. Is it still available?';
+  var share=l.title+' at ₦'+l.rate+'/kg in '+l.place+'. Seen on Bottle Market: '+appUrl();
+  return '<article class="l-card" data-id="'+esc(l.id)+'"><div class="l-top"><div class="photo">'+(l.photo?'<img alt="Photo of the bottles" src="'+esc(l.photo)+'">':'photo')+'</div><div class="l-body">'+
+  '<div class="row"><span class="tag '+l.side+'">'+(l.side==='sell'?'SELLING':'BUYING')+'</span><span class="faint">'+ago(l.at)+'</span></div>'+
+  '<div class="l-title">'+esc(l.title)+'</div>'+
+  '<div class="l-price"><b>₦'+fmt(l.rate)+'/kg</b><span class="small">'+totalText(l)+'</span></div>'+
+  '<div class="row small"><span>'+esc(l.place)+'</span><span class="badge">'+esc(l.badge)+'</span></div>'+
+  (l.conds?'<div class="faint">'+esc(l.conds)+(l.when?' · '+esc(l.when):'')+'</div>':'')+
+  (l.note?'<div class="small">“'+esc(l.note)+'”</div>':'')+
+  rateHtml+'</div></div>'+
+  '<div class="acts"><a class="mini go" target="_blank" rel="noopener" href="'+waLink(msg,l.phone)+'">Message on WhatsApp</a>'+
+  '<a class="mini" target="_blank" rel="noopener" href="'+waLink(share,'')+'">Share</a>'+
+  '<button class="mini" data-act="save" data-id="'+esc(l.id)+'" aria-pressed="'+saved+'" aria-label="'+(saved?'Remove '+esc(who)+' listing from saved':'Save '+esc(who)+' listing')+'">'+(saved?'♥ Saved':'♡ Save')+'</button>'+
+  (l.mine?'<button class="mini" data-act="del" data-id="'+esc(l.id)+'">Delete</button>':'')+'</div></article>'
+}
+
+function viewPost(){
+  var buy=ps.mode==='buy';
+  var roles=buy?['Agent','Buying centre','Aggregator','Recycler']:['Household','Collector','Venue','Aggregator'];
+  if(!ps.role||roles.indexOf(ps.role)<0)ps.role=buy?'Buying centre':'Collector';
+  var chip=function(act,v,label,on){return '<button class="chip" data-act="'+act+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(label)+'</button>'};
+  return '<h1>Post a listing</h1>'+
+  '<div class="seg"><button data-act="mode" data-v="sell" aria-pressed="'+!buy+'">I am selling</button><button data-act="mode" data-v="buy" aria-pressed="'+buy+'">I am buying</button></div>'+
+  '<div class="col"><div class="lbl">I am a</div><div class="chips">'+roles.map(function(r){return chip('role',r,r,ps.role===r)}).join('')+'</div></div>'+
+  '<div class="col"><div class="lbl">Bottle type</div><div class="seg">'+['clear','coloured','mixed'].map(function(c){return '<button data-act="pcolour" data-v="'+c+'" aria-pressed="'+(ps.colour===c)+'">'+COLOUR[c]+'</button>'}).join('')+'</div></div>'+
+  '<div class="two"><div class="col"><label class="lbl" for="qty">Quantity (kg)</label><div class="step"><button data-act="qdown" aria-label="Less kilograms">−</button><input id="qty" type="text" inputmode="decimal" value="'+fmt(ps.qty)+'"><button data-act="qup" aria-label="More kilograms">+</button></div><div class="small" id="bottles"></div></div>'+
+  '<div class="col"><label class="lbl" for="rate">'+(buy?'You will pay (₦/kg)':'Your price (₦/kg)')+'</label><div class="step"><button data-act="rdown" aria-label="Lower price">−</button><input id="rate" type="text" inputmode="numeric" value="'+fmt(curRate())+'"><button data-act="rup" aria-label="Higher price">+</button></div><div class="small" id="hint"></div></div></div>'+
+  '<div class="total"><span class="lbl">'+(buy?'Most you would pay':'Total you would receive')+'</span><span class="num" id="total"></span></div>'+
+  '<div class="col"><div class="lbl">'+(buy?'Where do you buy or take delivery?':'Where is it?')+'</div><div class="chips">'+AREAS.map(function(a){return chip('area',a,a,ps.area===a)}).join('')+'</div></div>'+
+  '<div class="col"><div class="lbl">'+(buy?'Collection day':'Pickup window')+'</div><div class="chips">'+['Today','Tomorrow','This weekend'].map(function(w){return chip('when',w,w,ps.when===w)}).join('')+'</div></div>'+
+  '<div class="col"><div class="lbl">'+(buy?'You only accept':'Condition')+'</div><div class="chips">'+[['caps','Caps off'],['labels','Labels off'],['rinsed','Rinsed'],['baled','Baled']].map(function(c){return chip('cond',c[0],c[1],!!ps.cond[c[0]])}).join('')+'</div></div>'+
+  '<div class="col"><label class="lbl" for="note">Note (optional)</label><textarea id="note" class="field" maxlength="140" placeholder="For example: gate is on the main road">'+esc(ps.note)+'</textarea></div>'+
+  '<div class="col"><label class="lbl" for="phone">Your WhatsApp number (optional)</label><input id="phone" class="field" type="tel" inputmode="tel" placeholder="0803 000 0000" value="'+esc(ps.phone)+'"><div class="faint">So people can message you. It stays on this device in this prototype.</div></div>'+
+  '<div class="col"><div class="lbl">Photo (optional)</div><div id="photoBox"></div></div>'+
+  '<div class="err" id="err" role="alert"></div>'+
+  '<button class="btn" data-act="submit">'+(buy?'Post buying ad':'Post listing')+'</button>'+
+  '<div class="faint">'+(buy?'You weigh on delivery and pay on the weigh ticket. Sellers see your price. ':'Buyer weighs on delivery and pays on the weigh ticket. ')+'Prices and places are samples.</div>'
+}
+function curRate(){return ps.rate==null?DEFAULT_RATE[ps.mode][ps.colour]:ps.rate}
+function postRefresh(){
+  if(!$('#total'))return;
+  $('#total').textContent='₦'+fmt(ps.qty*curRate());
+  $('#bottles').textContent='≈ '+fmt(ps.qty*50)+' bottles';
+  $('#hint').textContent=(ps.mode==='buy'?'Sellers ask ':'Near you ')+RANGE[ps.colour]+' (sample)';
+  var box=$('#photoBox'),k=ps.photo?'p'+ps.photo.length:'none';if(box.getAttribute('data-k')!==k){box.setAttribute('data-k',k);box.innerHTML=ps.photo?'<div class="row" style="justify-content:flex-start;gap:12px"><div class="photo" style="height:72px;width:72px"><img alt="Photo preview" src="'+esc(ps.photo)+'"></div><button class="link" data-act="rmphoto">Remove photo</button></div>':'<label class="btn dash" for="photo" style="cursor:pointer">Add photo of the '+(ps.mode==='buy'?'yard':'pile')+'</label><input id="photo" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">'}
+}
+
+function viewAreas(){
+  var all=allListings();
+  var rows=AREAS.map(function(a){
+    var s=all.filter(function(l){return l.area===a&&l.side==='sell'}),b=all.filter(function(l){return l.area===a&&l.side==='buy'});
+    var avg=function(x){return x.length?'₦'+fmt(x.reduce(function(t,l){return t+l.rate},0)/x.length)+'/kg':'none yet'};
+    var kg=s.reduce(function(t,l){return t+(l.qty||0)},0);
+    return '<div class="card pad col" style="gap:8px"><div class="row"><h2>'+esc(a)+'</h2><a class="btn sm" href="#/board?area='+encodeURIComponent(a)+'">View on board</a></div>'+
+    '<div class="two small"><div><b>Selling</b><br>'+s.length+' listing'+(s.length===1?'':'s')+' · '+fmt(kg)+' kg<br>Average '+avg(s)+'</div><div><b>Buying</b><br>'+b.length+' listing'+(b.length===1?'':'s')+'<br>Average '+avg(b)+'</div></div></div>'
+  }).join('');
+  return '<div><h1>Areas</h1><div class="sub">Where bottles are listed, and what each area pays. Based on the listings on the board.</div></div>'+
+  '<div class="card pad col" style="gap:6px"><b style="font-size:14px">The price ladder</b><div class="row small"><span>Street, loose</span><b>₦200–250</b></div><div class="row small"><span>Aggregator, sorted</span><b>₦400+</b></div><div class="row small"><span>Recycler gate, baled</span><b>₦520–620</b></div><div class="faint">Per kg. Sorting, baling and transport add cost at each step.</div></div>'+rows
+}
+
+function viewParty(id){
+  var p=PARTIES[id];if(!p)return '<h1>Not found</h1><a class="btn ghost" href="#/board">Back to the board</a>';
+  var r=rating(id),buyer=p.kind==='buyer';
+  var mineRev=userReviews(id),done=mineRev.some(function(x){return x.mine});
+  var rows=[5,4,3,2,1].map(function(n){return '<div class="row small" style="gap:6px"><span style="width:20px;text-align:right">'+n+'★</span><div class="bar"><i style="width:'+(r.n?Math.round(r.dist[n-1]/r.n*100):0)+'%"></i></div><span style="width:22px">'+r.dist[n-1]+'</span></div>'}).join('');
+  var revs=mineRev.slice().reverse().map(function(x){return {stars:x.stars,when:'Just now',who:'You',text:x.text||'Your review.',tags:x.tags}}).concat(p.reviews);
+  var revHtml=revs.length?revs.map(function(x){return '<div class="card pad col" style="gap:4px"><div class="row small"><span class="stars" style="font-size:14px">'+stars(x.stars)+'</span><span>'+esc(x.when)+'</span></div><b style="font-size:12px">'+esc(x.who)+'</b><div style="font-size:13px;line-height:18px">'+esc(x.text)+'</div>'+(x.tags&&x.tags.length?'<div style="font-size:11px;color:var(--green);font-weight:600">'+esc(x.tags.join(' · '))+'</div>':'')+'</div>'}).join(''):'<div class="small">No written reviews yet.</div>';
+  var stats=buyer?[[p.minLoad,'smallest load'],[p.pay,'payment'],['Delivered','to the yard']]:[[p.trades,'trades done'],[p.matched==null?'—':p.matched+'%','weight matched'],[p.repeat==null?'—':p.repeat+'%','repeat buyers']];
+  var prices=buyer?'<div class="card"><div class="pad" style="font-weight:700;border-bottom:1.5px solid var(--ink)">What they pay today</div>'+p.prices.map(function(x){return '<div class="price-row"><div><div style="font-size:14px;font-weight:600">'+esc(x[0])+'</div><div class="small">'+esc(x[1])+'</div></div><div class="num">₦'+fmt(x[2])+'/kg</div></div>'}).join('')+'</div><div class="small">Weighed on delivery and paid on the weigh ticket. Open '+esc(p.hours)+'.</div>':'';
+  var theirs=allListings().filter(function(l){return l.party===id});
+  var list=!buyer&&theirs.length?'<h2>Active listings</h2><div class="list">'+theirs.map(function(l){return '<div class="card pad row"><div><div style="font-size:14px;font-weight:600">'+esc(l.title)+'</div><div class="small">'+esc(l.place)+'</div></div><b class="num">₦'+fmt(l.rate)+'/kg</b></div>'}).join('')+'</div>':'';
+  var st=rw[id]||(rw[id]={stars:0,tags:{},text:''});
+  var widget=done?'<div class="card pad" style="border-color:var(--green)"><b style="color:var(--green)">Thanks. Your review is added.</b><div class="small">The average above has updated.</div></div>':
+  '<div class="col" style="border:1.5px dashed var(--green);border-radius:6px;padding:12px;gap:10px"><b>Rate this trade</b><div class="small">Tap a star, then pick what applies. In the live app only people who completed a trade can review.</div>'+
+  '<div class="chips" style="gap:6px">'+[1,2,3,4,5].map(function(n){return '<button class="starbtn'+(n<=st.stars?' on':'')+'" data-act="star" data-id="'+id+'" data-v="'+n+'" aria-label="'+n+(n===1?' star':' stars')+'" aria-pressed="'+(st.stars===n)+'">'+(n<=st.stars?'★':'☆')+'</button>'}).join('')+'</div>'+
+  '<div class="chips">'+REVIEW_TAGS.map(function(t){return '<button class="chip" data-act="rtag" data-id="'+id+'" data-v="'+esc(t)+'" aria-pressed="'+(!!st.tags[t])+'">'+esc(t)+'</button>'}).join('')+'</div>'+
+  '<textarea id="rtext" class="field" maxlength="200" placeholder="Add a short comment (optional)" aria-label="Comment">'+esc(st.text)+'</textarea>'+
+  '<button class="btn" data-act="rsend" data-id="'+id+'"'+(st.stars?'':' disabled')+'>'+(st.stars?'Send review':'Choose a star rating')+'</button></div>';
+  var shareTxt=p.name+' on Bottle Market'+(r.n?': ★ '+r.avg.toFixed(1)+' from '+r.n+' reviews.':'.')+' '+appUrl();
+  return '<div class="row" style="justify-content:flex-start;gap:12px"><div class="photo" style="width:64px;height:64px;border-radius:32px">photo</div><div class="col" style="gap:2px"><h2 style="font-size:22px;line-height:26px">'+esc(p.name)+'</h2><div class="small" style="color:var(--green);font-weight:600">'+esc(p.role)+' · '+esc(p.area)+'</div><div class="small">Member since '+esc(p.since)+'</div></div></div>'+
+  '<div class="stats">'+stats.map(function(s){return '<div class="card"><div class="num">'+esc(s[0])+'</div><div class="faint">'+esc(s[1])+'</div></div>'}).join('')+'</div>'+
+  prices+
+  '<div class="card pad row" style="gap:16px;align-items:center"><div style="text-align:center;flex:none"><div class="num" style="font-size:44px;line-height:46px;font-weight:700">'+(r.n?r.avg.toFixed(1):'—')+'</div><div class="stars" style="font-size:16px">'+stars(r.avg)+'</div><div class="small">'+r.n+' review'+(r.n===1?'':'s')+'</div></div><div class="col" style="flex:1 1 0;gap:4px">'+rows+'</div></div>'+
+  widget+list+'<h2>Recent reviews</h2><div class="list">'+revHtml+'</div>'+
+  (buyer?'<a class="btn" href="#/post?mode=sell&area='+encodeURIComponent(p.area)+'">Sell to this buyer</a>':'')+
+  '<a class="btn dash" target="_blank" rel="noopener" href="'+waLink(shareTxt,'')+'">Share on WhatsApp</a>'
+}
+
+/* ---------- router ---------- */
+var view=$('#view');
+function route(){
+  var h=location.hash.replace(/^#/,'')||'/calc',parts=h.split('?'),seg=parts[0].split('/').filter(Boolean),params={};
+  (parts[1]||'').split('&').forEach(function(kv){if(kv){var a=kv.split('=');params[decodeURIComponent(a[0])]=decodeURIComponent(a[1]||'')}});
+  var name=seg[0]||'calc',nav=name==='party'?'board':name,html;
+  if(name==='board'){
+    if(params.tab==='buy'||params.tab==='sell')bs.tab=params.tab;
+    if(params.area&&AREAS.indexOf(params.area)>-1){bs.area=params.area}
+    html=viewBoard()
+  }else if(name==='post'){ps=freshPost(params);html=viewPost()}
+  else if(name==='areas')html=viewAreas();
+  else if(name==='party')html=viewParty(seg[1]);
+  else{name='calc';nav='calc';html=viewCalc()}
+  view.innerHTML=html;
+  $$('nav.tabs a').forEach(function(a){var on=a.getAttribute('data-nav')===nav;a.className=on?'on':'';if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#back').hidden=!(name==='party'||name==='post'&&false);
+  if(name==='calc'){calcBuild();calcRefresh()}
+  if(name==='board')boardRefresh();
+  if(name==='post')postRefresh();
+  document.title=({board:'Board',post:'Post a listing',calc:'Calculator',areas:'Areas',party:'Profile'}[name]||'')+' · Bottle Market';
+  window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route);
+$('#back').addEventListener('click',function(){if(history.length>1)history.back();else location.hash='#/board'});
+
+/* ---------- live arrivals (simulated) ---------- */
+var pending=[],poolIdx=0;
+setInterval(function(){
+  if(poolIdx>=POOL.length)return;
+  var x=POOL[poolIdx++],l={};for(var k in x)l[k]=x[k];
+  l.id='n'+poolIdx;l.at=Date.now();l.place=l.area;l.upTo=false;l.perWeek=false;l.conds='';l.note='';l.phone='';
+  pending.push(l);boardRefresh()
+},45000);
+
+/* ---------- events ---------- */
+function postPhoto(file){
+  if(!file)return;
+  var rd=new FileReader();
+  rd.onload=function(){var im=new Image();im.onload=function(){
+    var s=Math.min(1,240/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);ps.photo=c.toDataURL('image/jpeg',0.7);postRefresh()};
+    im.onerror=function(){toast('That file is not a photo we can read.')};im.src=rd.result};
+  rd.readAsDataURL(file)
+}
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='areaSel'){bs.area=t.value;boardRefresh()}
+  else if(t.id==='sortSel'){bs.sort=t.value;boardRefresh()}
+  else if(t.id==='photo'&&ps){postPhoto(t.files&&t.files[0])}
+});
+document.addEventListener('input',function(e){
+  var t=e.target,id=t.id;
+  if(id==='q'){bs.q=t.value;boardRefresh()}
+  else if(id==='count'){cs.count=Math.round(num(t.value,0));calcRefresh()}
+  else if(id==='qty'&&ps){ps.qty=num(t.value,0);postRefresh()}
+  else if(id==='rate'&&ps){ps.rate=num(t.value,0);postRefresh()}
+  else if(id==='note'&&ps)ps.note=t.value;
+  else if(id==='phone'&&ps)ps.phone=t.value;
+  else if(id==='rtext'){var m=location.hash.match(/party\/(\w+)/);if(m)(rw[m[1]]||(rw[m[1]]={stars:0,tags:{},text:''})).text=t.value}
+});
+document.addEventListener('focusout',function(e){
+  var t=e.target;
+  if(t.id==='count'){cs.count=Math.max(1,cs.count);t.value=fmt(cs.count);calcRefresh()}
+  if(t.id==='qty'&&ps){ps.qty=Math.max(1,ps.qty);t.value=fmt(ps.qty);postRefresh()}
+  if(t.id==='rate'&&ps){ps.rate=Math.max(10,curRate());t.value=fmt(ps.rate);postRefresh()}
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.getAttribute('data-act'),v=b.getAttribute('data-v'),id=b.getAttribute('data-id');
+  /* calculator */
+  if(a==='cdown'||a==='cup'){cs.count=Math.max(1,cs.count+(a==='cup'?100:-100));$('#count').value=fmt(cs.count);calcRefresh()}
+  else if(a==='cset'){cs.count=+v;$('#count').value=fmt(cs.count);calcRefresh()}
+  else if(a==='csize'){cs.size=v;calcRefresh()}
+  else if(a==='ccolour'){cs.colour=v;calcRefresh()}
+  /* board */
+  else if(a==='tab'){bs.tab=v;boardRefresh()}
+  else if(a==='chip'){bs.filter=v;boardRefresh()}
+  else if(a==='clear'){bs.filter='all';bs.area='all';bs.q='';$('#q').value='';$('#areaSel').value='all';boardRefresh()}
+  else if(a==='banner'){store.set('banner',true);var n=b.closest('.note');if(n)n.remove()}
+  else if(a==='showpending'){live=pending.concat(live);var first=pending[0];pending=[];if(first)bs.tab=first.side;boardRefresh()}
+  else if(a==='save'){var s=store.get('saved',[]),i=s.indexOf(id);if(i>-1){s.splice(i,1);toast('Removed from saved')}else{s.push(id);toast('Saved')}store.set('saved',s);boardRefresh()}
+  else if(a==='del'){if(confirm('Delete this listing?')){store.set('mine',mine().filter(function(l){return l.id!==id}));toast('Listing deleted');boardRefresh()}}
+  else if(a==='reset'){if(confirm('Clear your posts, reviews and saved listings on this device?')){['mine','reviews','saved','banner'].forEach(store.del);live=[];pending=[];rw={};bs={tab:'sell',filter:'all',area:'all',sort:'new',q:''};toast('Demo data reset');route()}}
+  /* post */
+  else if(ps&&a==='mode'){ps.mode=v;ps.rate=null;ps.role=null;view.innerHTML=viewPost();postRefresh()}
+  else if(ps&&a==='role'){ps.role=v;view.innerHTML=viewPost();postRefresh()}
+  else if(ps&&a==='pcolour'){ps.colour=v;ps.rate=null;view.innerHTML=viewPost();postRefresh()}
+  else if(ps&&a==='area'){ps.area=v;view.innerHTML=viewPost();postRefresh()}
+  else if(ps&&a==='when'){ps.when=v;view.innerHTML=viewPost();postRefresh()}
+  else if(ps&&a==='cond'){ps.cond[v]=!ps.cond[v];view.innerHTML=viewPost();postRefresh()}
+  else if(ps&&(a==='qdown'||a==='qup')){var st=ps.qty<=100?10:50;ps.qty=Math.max(1,ps.qty+(a==='qup'?st:-st));$('#qty').value=fmt(ps.qty);postRefresh()}
+  else if(ps&&(a==='rdown'||a==='rup')){ps.rate=Math.max(10,curRate()+(a==='rup'?10:-10));$('#rate').value=fmt(ps.rate);postRefresh()}
+  else if(ps&&a==='rmphoto'){ps.photo=null;postRefresh()}
+  else if(ps&&a==='submit'){submitPost()}
+  /* reviews */
+  else if(a==='star'){(rw[id]||(rw[id]={stars:0,tags:{},text:''})).stars=+v;keepText(id);view.innerHTML=viewParty(id)}
+  else if(a==='rtag'){var r=rw[id]||(rw[id]={stars:0,tags:{},text:''});r.tags[v]=!r.tags[v];keepText(id);view.innerHTML=viewParty(id)}
+  else if(a==='rsend'){sendReview(id)}
+});
+function keepText(id){var t=$('#rtext');if(t)(rw[id]||(rw[id]={stars:0,tags:{},text:''})).text=t.value}
+function sendReview(id){
+  keepText(id);var r=rw[id];if(!r||!r.stars){toast('Choose a star rating first');return}
+  var all=store.get('reviews',{});all[id]=all[id]||[];
+  all[id].push({stars:r.stars,tags:REVIEW_TAGS.filter(function(t){return r.tags[t]}),text:r.text.trim(),mine:true,at:Date.now()});
+  if(store.set('reviews',all)){delete rw[id];toast('Review added');view.innerHTML=viewParty(id)}
+}
+function submitPost(){
+  var err=$('#err'),qty=ps.qty,rate=curRate(),ph=normPhone(ps.phone);
+  var fail=function(m,sel){err.textContent=m;var f=sel&&$(sel);if(f){f.classList.add('bad');f.focus()}};
+  $$('.bad').forEach(function(x){x.classList.remove('bad')});
+  if(!(qty>=1))return fail('Enter a quantity of at least 1 kg.','#qty');
+  if(!(rate>=10))return fail('Enter a price of at least ₦10 per kg.','#rate');
+  if(!ph.ok)return fail('Enter a Nigerian number, like 0803 000 0000, or leave it empty.','#phone');
+  var buy=ps.mode==='buy',cn=COLOUR[ps.colour].toLowerCase();
+  var conds=[['caps','caps off'],['labels','labels off'],['rinsed','rinsed'],['baled','baled']].filter(function(c){return ps.cond[c[0]]}).map(function(c){return c[1]}).join(', ');
+  var l={id:'u'+Date.now(),side:ps.mode,party:'me',mine:true,colour:ps.colour,baled:!!ps.cond.baled,qty:qty,rate:rate,area:ps.area,place:ps.area,at:Date.now(),badge:ps.role,upTo:buy,perWeek:false,conds:conds,when:ps.when,note:ps.note.trim(),phone:ph.v,photo:ps.photo,
+    title:buy?'Wanted: '+cn+' PET'+(ps.cond.baled?', baled':'')+' · up to '+fmt(qty)+' kg':COLOUR[ps.colour]+' PET'+(ps.cond.baled?', baled':'')+' · '+fmt(qty)+' kg'};
+  var m=mine();m.unshift(l);
+  if(!store.set('mine',m))return;
+  bs.tab=ps.mode;bs.filter='all';bs.area='all';bs.q='';
+  toast(buy?'Buying ad posted':'Listing posted');
+  location.hash='#/board'
+}
+route();
+})();
+</script>
+</body>
+</html>
